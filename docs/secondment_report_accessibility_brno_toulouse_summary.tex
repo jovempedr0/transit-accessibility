@@ -1,0 +1,445 @@
+% Secondment report --- SUMMARY (2-column, <=5 pages) --- walking access to public
+% transport, Toulouse, Brno and Ostrava.
+% Condensed companion to secondment_report_accessibility_brno_toulouse.tex (full
+% technical report: methodology detail, complete robustness battery, reproduction
+% instructions, extended bibliography). Same figures, same headline numbers.
+% Compile with:  pdflatex report.tex && bibtex report && pdflatex report.tex && pdflatex report.tex
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+
+% left-aligned X column that still stretches
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{Walking Access to Public Transport:\\
+A Like-for-Like Comparison of Toulouse, Brno and Ostrava}
+
+\author{\IEEEauthorblockN{Pedro MIRA}
+\IEEEauthorblockA{ENAC, Toulouse, France\\
+Host institutions: Centrum dopravního výzkumu\\
+Secondment period: 1 month}
+\thanks{Condensed summary of the full technical report. Complete methodology,
+robustness battery and reproduction instructions are provided in the companion
+document.}}
+
+\maketitle
+
+\begin{abstract}
+Comparing public-transport accessibility across cities in different countries is normally
+impossible to do fairly: population grids, walking-distance conventions, service periods and
+weighting schemes all differ, and the resulting indicators measure the analysts' choices as
+much as the networks. This report treats that comparability gap as the problem to solve. The
+solution is a harmonisation protocol --- one shared 1\,km European census grid, one shared
+walking rule on the OpenStreetMap pedestrian network, one shared 21-day service window
+(Monday 3 -- Sunday 23 August 2026), one shared AHP weighting, one shared robustness battery,
+and an explicit check on network scope --- applied end to end to Toulouse (Tiss\'eo),
+Brno / South Moravia (IDS JMK) and Ostrava (ODIS). Within 10\,km of the centre the three
+cities cover a similar share of residents (91.5\%, 91.0\% and 87.0\%) but by different means:
+Brno's tram and trolleybus backbone alone reaches 80\% of residents, Ostrava's 65\%,
+Toulouse's metro/tram spine only 41\%, with the bus supplying the larger half in Toulouse.
+Toulouse is the most unequal of the three (Gini 0.614, against 0.530 in Brno and 0.532 in
+Ostrava --- the two Czech cities are statistically indistinguishable), and all three show
+strong positive spatial autocorrelation of accessibility (Moran's I 0.535 / 0.674 / 0.609).
+Two robustness tests dominate the result: the study-area radius moves the Gini by up to
+0.26 --- more than any methodological variant and more than the gaps between the cities ---
+while leaving the ranking intact; and a network-scope error, caught only by a geometry-only
+cross-check, is shown to have manufactured an apparent access-desert finding in Ostrava an
+order of magnitude larger than the true one.
+\end{abstract}
+
+\begin{IEEEkeywords}
+public transport accessibility, spatial equity, Gini coefficient, Moran's I, LISA, GTFS,
+NeTEx, multi-criteria analysis
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction and Problem}
+% =====================================================================
+
+Walking access to a stop is the indicator most often quoted by operators and local
+authorities, because it is cheap to compute, but it is almost never comparable across
+cities: population grids, service periods, feed versions, network scope and study-area
+boundaries all differ, so a raw indicator measures analyst choices as much as the network.
+This secondment, carried out between ENAC (Toulouse) and host institutions in Brno and
+Ostrava, developed a harmonisation protocol answering, for the population within 10\,km of
+each of the three city centres, three questions with one shared instrument:
+
+\begin{itemize}[nosep,leftmargin=*]
+  \item \textbf{Q1 -- Coverage.} What share of residents can walk to a stop, and which
+        network tier delivers it?
+  \item \textbf{Q2 -- Equity.} How evenly is the \emph{amount} of service spread across
+        them?
+  \item \textbf{Q3 -- Geography.} Where are the served cores and access deserts, and how
+        confidently can they be located?
+\end{itemize}
+
+The contribution is \textbf{not} a new accessibility metric. It is a protocol under which
+the difference between the numbers is a difference between the \emph{networks} rather than
+between three analysts' choices, together with an account of how far that difference
+survives the choices that could not be frozen (service window, study-area boundary, network
+scope). Two of those choices turned out to matter more than the differences between the
+cities themselves, and are the report's central methodological result.
+
+% =====================================================================
+\section{Related Work}
+% =====================================================================
+
+Accessibility as ``the potential for interaction''~\cite{hansen1959} is usually reduced in
+practice to distance or time to the nearest stop~\cite{geurs2004,boisjoly2017}; GTFS made
+that computable at scale from open data without proprietary demand
+models~\cite{karner2018}. The Gini coefficient and Lorenz curve are the established way to
+turn a supply distribution into an equity statement~\cite{delbosc2011,elgeneidy2016}, and
+Moran's I and LISA~\cite{moran1950,anselin1995} are the standard tools for asking whether
+good access forms contiguous cores or scattered pockets, with false-discovery-rate
+control~\cite{castro2006} required once LISA is read as one significance test per cell ---
+directly relevant here, since access deserts are exactly the small, low-count clusters most
+vulnerable to that inflation. The Analytic Hierarchy Process~\cite{saaty1980} supplies the
+composite weights. What this literature does not supply is a \emph{cross-national}
+protocol in which the residual asymmetries are named and their effect on the conclusions is
+quantified rather than assumed away; closing that gap for a three-city case is the object of
+this work.
+
+% =====================================================================
+\section{Harmonised Protocol}
+% =====================================================================
+
+Table~\ref{tab:harmonised} lists the choices frozen \emph{a priori} and applied identically
+to all three cities; where a choice could not be made identical, it was made deliberately
+\emph{worse} on the richer side (harmonising downwards) so the residual bias is known and
+conservative.
+
+\begin{table}[htbp]
+\centering
+\caption{Methodological choices held identical across the three cities.}
+\label{tab:harmonised}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.7cm}L@{}}
+\toprule
+\textbf{Choice} & \textbf{Value used in all three cities} \\
+\midrule
+Population & Eurostat census 2021 grid, 1\,km, ETRS89-LAEA (only source available for both countries) \\
+Study area & Circle $R \le 10$\,km around the centre, clipped to the NUTS-3 region \\
+Access rule & $\le 500$\,m to a \emph{feeder} stop \textbf{or} $\le 1000$\,m to a \emph{structuring} stop, on the OSM walking network \\
+Structuring tier & Metro / tram / cable (Toulouse); tram / trolleybus (Brno, Ostrava) \\
+\textbf{Network scope} & Integrated regional system, never the city operator alone (\S\ref{sec:impl}) \\
+Service window & \textbf{21 days}, Mon 3 -- Sun 23 Aug.\ 2026 (largest span all three feeds cover at once) \\
+Composite score & MCDA, AHP weights $0.4/0.2/0.4$ on proximity/service/structuring, $CR \approx 0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two choices dominate the results below. The \textbf{21-day window} replaced an earlier
+single-date design (one Wednesday): a weekday snapshot hides the weekend, and with a third
+feed added no single date sat inside all three feeds at full service. Gini, Lorenz, LISA and
+the MCDA classes are all scale-invariant, so summing departures over 21 days changes what is
+measured, not the machinery. The \textbf{network-scope check} recomputes coverage from stop
+geometry alone, with no calendar, and compares it against the calendar-based figure before
+any result is trusted --- a cheap test that a GTFS-class or NeTEx feed never declares its own
+scope, and that comparing a city-operator feed against a full regional one compares network
+completeness, not accessibility.
+
+\begin{table}[htbp]
+\centering
+\caption{The three study areas at a glance ($R \le 10$\,km).}
+\label{tab:areas}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Toulouse} & \textbf{Brno} & \textbf{Ostrava} \\
+\midrule
+Inhabitants & 733\,956 & 435\,046 & 359\,337 \\
+Stop places (per 100k) & 172 & 152 & 180 \\
+Structuring stops & 119 & 633 & 173 \\
+Departures per day & 175\,162 & 266\,125 & 245\,301 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Implementation: Two Pitfalls that Would Have Biased the Result}
+\label{sec:impl}
+% =====================================================================
+
+The protocol is implemented as three parallel notebooks, one per city. Two implementation
+pitfalls dominated the effort, and both would have silently produced a wrong headline number
+if left unchecked.
+
+\textbf{Ostrava has no published open timetable.} Neither the city operator nor the regional
+coordinator publishes one, so the feed was assembled from a national timetable publication
+joined by name to a separate stop-coordinate register: 1{,}187 of 1{,}187 stops resolved,
+disambiguated by distance to the study centre to avoid a documented 129\,km mismatch. An
+alternative, more convenient calendar source was tested and rejected before touching any
+result: 46\% of its trips carried no valid operating date at all, and Sunday showed more
+service than a weekday.
+
+\textbf{Network scope is not stated by the feed, and getting it wrong cost an order of
+magnitude.} Ostrava's feed was first built from the city operator alone, while Brno's covers
+the whole integrated regional system. Same method, same window, same radii --- not the same
+scope, and the consequences were not subtle (Table~\ref{tab:scope}). None of it was real:
+the diagnostic that caught it is free --- a geometry-only coverage check with no calendar,
+cross-checked against the calendar-based figure.
+
+\begin{table}[htbp]
+\centering
+\caption{Ostrava, 10\,km area: the cost of an unverified network scope.}
+\label{tab:scope}
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{DPO only} & \textbf{ODIS scope} \\
+\midrule
+Routes / operators & 86 / 1 & 395 / 72 \\
+Coverage & 76.9\% & \textbf{87.0\%} \\
+No stop in walking range & 21.8\% & \textbf{12.0\%} \\
+Gini & 0.575 & \textbf{0.532} \\
+LL access deserts (FDR) & \textbf{10.46\%} & \textbf{0.03\%} \\
+\bottomrule
+\end{tabular}
+\end{table} A third pitfall, truncated OpenStreetMap pedestrian tiles that passed
+every file-validity check while leaving holes in the walking graph, was caught the same way,
+by cross-checking two figures that must agree by construction (percentage covered and
+percentage with no reachable stop). All three notebooks now assert this class of internal
+consistency automatically.
+
+% =====================================================================
+\section{Results}
+% =====================================================================
+
+\begin{table}[htbp]
+\centering
+\caption{Headline results, 10\,km study area, 21-day service window.}
+\label{tab:results}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Toulouse} & \textbf{Brno} & \textbf{Ostrava} \\
+\midrule
+Population covered & 91.5\% & 91.0\% & 87.0\% \\
+Structuring tier alone & 41.5\% & 80.0\% & 65.1\% \\
+\textbf{Gini} (departures/inhab.) & \textbf{0.614} & \textbf{0.530} & \textbf{0.532} \\
+No stop in walking range & 8.7\% & 9.3\% & 12.0\% \\
+Weekend trips (\% of weekday) & 57\% & 54\% & 60\% \\
+\textbf{Global Moran's I} & 0.535 & 0.674 & 0.609 \\
+LL access deserts (FDR) & 0.35\% & 0.85\% & 0.03\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{toulouse_coverage_gain.png}
+  \caption{Toulouse}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{brno_coverage_gain.png}
+  \caption{Brno}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{ostrava_coverage_gain.png}
+  \caption{Ostrava}
+\end{subfigure}
+\caption{Marginal population coverage added by each network tier. The structuring backbone
+alone reaches 41\% of residents in Toulouse, 65\% in Ostrava and 80\% in Brno.}
+\label{fig:gain}
+\end{figure}
+
+\textbf{Coverage hides architecture.} A naive comparison of headline coverage rates would
+conclude the three networks are equivalent (Table~\ref{tab:results},
+Fig.~\ref{fig:gain}). Brno's tram-and-trolleybus backbone is \emph{capillary}: it alone puts
+four in five residents within walking reach, and the bus is a genuine top-up. Toulouse's
+backbone is a \emph{spine}: 119 stops reaching 41.5\% of residents, with the bus supplying
+the larger half. Ostrava sits closer to Brno's pattern, as expected from the same
+tram-and-trolleybus template. In Toulouse, half the population's access to the
+high-frequency network is a matter of \textbf{interchange}, invisible to a walking-distance
+metric.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{toulouse_equity_lorenz.png}
+  \caption{Toulouse}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{brno_equity_lorenz.png}
+  \caption{Brno}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{ostrava_equity_lorenz.png}
+  \caption{Ostrava}
+\end{subfigure}
+\caption{Lorenz curves of accessible service, population-weighted. Toulouse's curve sags
+furthest from the diagonal --- the most unequal of the three.}
+\label{fig:lorenz}
+\end{figure}
+
+\textbf{Coverage and equity are different questions.} Toulouse has the \emph{highest}
+coverage and the \emph{worst} Gini (Fig.~\ref{fig:lorenz}): nearly everyone has a stop
+nearby, but service concentrates on a backbone of only 119 stops. Brno and Ostrava are
+statistically indistinguishable on equity (0.530 vs 0.532) while differing 4\,pp on coverage
+--- the clearest evidence that \emph{architecture}, not city size, sets the equity outcome.
+
+\textbf{The 21-day window earns its cost.} Ostrava preserves the most weekend service (60\%
+of weekday, against 54\% in Brno and 57\% in Toulouse) --- a finding a single-date measure
+could never have produced, and one that matters disproportionately to residents without a
+car.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{toulouse_lisa_clusters_map.png}
+  \caption{Toulouse}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{brno_lisa_clusters_map.png}
+  \caption{Brno}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\columnwidth}
+  \includegraphics[width=\linewidth]{ostrava_lisa_clusters_map.png}
+  \caption{Ostrava}
+\end{subfigure}
+\caption{LISA clusters at $\alpha=0.05$ (grey = not significant). The served core (HH) is
+central in all three cities; access deserts (LL) form a broken ring at the edge of the study
+area and shrink sharply once FDR control is applied.}
+\label{fig:lisamap}
+\end{figure}
+
+All three cities show strong positive spatial autocorrelation (Moran's I 0.54--0.67), with a
+served core central to the study area in all three (Fig.~\ref{fig:lisamap}); access deserts
+nearly vanish under FDR control in all three, from 0.35\% down to 0.03\% of population, a
+materially different picture from the raw $\alpha=0.05$ figures.
+
+% =====================================================================
+\section{Robustness}
+% =====================================================================
+
+The study-area radius is the single most consequential choice in the analysis: sweeping it
+from 5 to 20\,km moves the Gini by 0.21--0.26 --- more than any other methodological variant,
+and more than the differences between the cities (5/10/15/20\,km Gini: Toulouse
+0.509/0.614/0.684/0.717; Brno 0.401/0.530/0.594/0.657; Ostrava 0.444/0.532/0.598/0.661). No
+Gini should ever be quoted without its study area. Reassuringly, the \textbf{ranking is
+stable}: Toulouse exceeds both Czech cities at every radius tested, and Brno and Ostrava
+track each other within 0.005. A seven-specification LISA battery (contiguity rule and
+order, grid scale, significance threshold; Table~\ref{tab:lisarange}) confirms that
+clustering exists and the served core holds roughly half the population under every
+specification, while the extent of the access deserts is unstable by up to three orders of
+magnitude and must always be reported under FDR control, never at the raw threshold.
+
+\begin{table}[htbp]
+\centering
+\caption{Range across the seven LISA specifications.}
+\label{tab:lisarange}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Toulouse} & \textbf{Brno} & \textbf{Ostrava} \\
+\midrule
+Moran's I range & 0.42--0.59 & 0.56--0.73 & 0.49--0.64 \\
+HH population share & 41--57\% & 45--66\% & 47--64\% \\
+LL population share & 0.4--4.5\% & 0.1--6.1\% & 0.03--16.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Verdict Against the Protocol's Requirements}
+% =====================================================================
+
+The protocol was built to satisfy four requirements: \textbf{symmetry} (every choice
+identical across cities, or the asymmetry named), \textbf{sufficiency} (Q1--Q3 answered with
+planner-interpretable quantities), \textbf{robustness} (every headline claim tested against
+the free choices) and \textbf{reproducibility} (vintage, window and parameters recorded).
+Symmetry holds except for two named gaps: the term-time correction (measurable in Brno,
+not in Toulouse) and network scope, which was \emph{not} symmetric until the diagnostic in
+\S\ref{sec:impl} caught and corrected it --- a reminder that symmetry can fail silently even
+when every other choice is honoured. Sufficiency and robustness are met, with a deliberately
+negative main output: the equity level is boundary-dependent and only the cross-city ranking
+may be reported, and without the network-scope check robustness would have been silently
+violated in Ostrava. Reproducibility holds at the level of parameters and feed vintage, and
+each notebook self-checks that its full-period run reproduces the headline Gini to within
+0.005 (all three return $\Delta = 0.0000$); it remains capped by Tiss\'eo's rolling-window
+publication and, for Ostrava, by the fact that the feed is assembled rather than published.
+
+% =====================================================================
+\section{Limitations}
+% =====================================================================
+
+\begin{itemize}[nosep,leftmargin=*]
+  \item \textbf{School-holiday window.} The measurement period understates term-time
+        service everywhere; the gap is measurable in Brno (3.8\%) but not in Toulouse, whose
+        feed never reaches the school term --- a symmetry that is asserted, not verified.
+  \item \textbf{Ostrava's feed is assembled, not published.} It is a name-based join between
+        two sources, and its stops are merged by name (unlike the other cities' per-platform
+        rows), which is harmless for coverage, Gini and LISA but rules out per-stop and
+        raw stop-count comparisons across cities.
+  \item \textbf{Supply, not demand.} Departures are a supply proxy, with no ridership,
+        crowding, reliability or fare information, and no transfers --- accessibility is
+        measured to the \emph{first} stop only, which under-states the disadvantage of
+        Toulouse's bus-dependent half.
+  \item \textbf{1\,km grid and no realtime for Ostrava.} Cell centroids can sit hundreds of
+        metres from where residents live, the reason for the generous access rule; and DPO
+        publishes no GTFS-RT, so Ostrava is scheduled-service only, unlike Brno and Toulouse.
+  \item \textbf{A contested centre in Ostrava.} The city is polycentric (Poruba about
+        8\,km west); the chosen centre is defensible but affects the distance-to-centre
+        reading behind the spatial-pattern results.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+
+Six findings generalise beyond these three cities. \textbf{(1)} Coverage rate alone is a
+weak indicator: the cities land within 4.5\,pp of each other, yet the best-covered
+(Toulouse) is the least equitable. \textbf{(2)} Network \emph{architecture}, not city size,
+sets the equity outcome: Brno and Ostrava differ by 75{,}000 residents and 4.5\,pp of
+coverage, yet their Ginis differ by only 0.002. \textbf{(3)} Backbone \emph{capillarity}
+beats backbone frequency: Toulouse's 119 structuring stops reach 41.5\% of residents,
+Brno's 633 reach 80\% --- density of the backbone, not service at each stop, is what
+separates them. \textbf{(4)} Equity indices are dominated by the study-area boundary, so no
+Gini should be quoted without it. \textbf{(5)} Network scope must be verified, not assumed:
+an unverified scope mismatch manufactured an apparent access-desert finding an order of
+magnitude larger than reality, caught only by a free, calendar-independent geometry
+cross-check. \textbf{(6)} Measure a window, not a day: the 21-day window surfaced a
+weekend-retention finding (54--60\% of weekday service) that a single-date measure could
+never have produced, and that matters disproportionately to residents without a car.
+
+The companion technical report documents the full protocol, the complete robustness battery
+and reproduction instructions. Two follow-ups are recommended. First, re-run Toulouse on a
+September feed, to close the one symmetry assumption (term-time service) that could be
+verified in Brno but not in Toulouse. Second, extend the Toulouse side to \emph{journey}
+accessibility with transfers, since half its population depends on bus-to-metro interchange
+that a walking-distance metric cannot see.
+
+% =====================================================================
+\nocite{rey2007pysal,eurostat2021,tisseo,idsjmk,odis,czstops}
+{\footnotesize
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+}
+
+\end{document}

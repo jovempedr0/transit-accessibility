@@ -1,0 +1,23 @@
+# Ambiente
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+
+# Dados: 1,7 GB entre GTFS, grade Eurostat e milhares de tiles OSM.
+# Reprodutíveis pelos scripts de scripts/acquisition/.
+data/
+
+
+# Mapas folium gerados: até 35 MB cada, reprodutíveis pelos notebooks.
+# As figuras .png e os .csv de estudo continuam versionados.
+results/**/*.html
+docs/*.html
+
+# Grafo do graphify (regenerável com `graphify update .`)
+graphify-out/cache/
+
+# Logs de coletor
+*.out.log
+*.err.log

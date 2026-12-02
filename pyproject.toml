@@ -1,0 +1,22 @@
+[project]
+name = "loadmodel"
+version = "0.1.0"
+description = "Load model for the public transport network — Toulouse and Brno"
+requires-python = ">=3.11"
+
+# Pinned versions live in requirements.txt, which remains the source of the
+# environment. Here we only declare the dependencies so that the editable install
+# works without duplicating the pins.
+dependencies = [
+    "pandas",
+    "numpy",
+    "pyarrow",
+    "matplotlib",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["loadmodel"]
