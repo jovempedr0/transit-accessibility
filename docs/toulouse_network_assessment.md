@@ -3,9 +3,6 @@
 Consolidation of what has been measured and verified before building the load
 model proper. Date: 2026-07-29.
 
-Parameter sources: [`vehicle_capacity.md`](vehicle_capacity.md) ·
-[`demand_anchors.md`](demand_anchors.md)
-
 ---
 
 ## 1. Network structure

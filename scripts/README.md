@@ -154,7 +154,7 @@ feed-agnostic.
 
 ### Durable collection (recommended) — Linux server
 
-Both cities are collected on a dedicated server; see **`docs/deploy_server.md`**.
+Both cities are collected on a dedicated server (Linux, systemd user units).
 One entry point installs every timer (RT every 60s, alerts every 5 min, static
 archive daily, consolidation daily) for Toulouse and Brno:
 

@@ -4,17 +4,14 @@
 
 | | |
 |---|---|
-| Author | *(to complete)* |
+| Author | Pedro Lucas |
 | Home institution | ENAC, Toulouse |
-| Host institution | *(to complete)* |
-| Secondment period | *(to complete)* |
 | Report date | 30 July 2026 |
 | Code & data | `notebooks/ToulouseAnalysis/1_accessibility.ipynb`, `notebooks/BrnoAnalysis/1_accessibility.ipynb`, `notebooks/OstravaAnalysis/1_accessibility.ipynb` |
 
 > **Revision, 30 July 2026.** Two changes since the 23 July version alter every
 > service-based number: a **third city (Ostrava)** was added, and the service measure
-> moved from **one Wednesday to a 21-day window**. The LaTeX version (`.tex`) still
-> describes the two-city, single-date analysis and has not been updated.
+> moved from **one Wednesday to a 21-day window**.
 
 ---
 

@@ -21,7 +21,7 @@ import pandas as pd
 TOULOUSE_CENTRE = (43.6045, 1.4440)     # Capitole
 TOULOUSE_R_MAX_KM = 30.0                # beyond this there is no Tisséo stop
 
-# Population per ring, EMC² 2023. Source: docs/demand_anchors.md
+# Population per ring, EMC² 2023 household travel survey.
 EMC2_RING_POP = {
     "Toulouse": 507_000,
     "1e couronne": 479_000,

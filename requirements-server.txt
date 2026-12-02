@@ -5,7 +5,7 @@
 # numpy<2 / pandas<3: the server runs on a CPU/VM without SSE3/SSSE3/SSE4.1/
 # SSE4.2/POPCNT. NumPy 2.x wheels target the x86-64-v2 baseline (which requires
 # that set) and crash with RuntimeError on import; the 1.26.x series still uses
-# SSE2 as its baseline. See docs/deploy_server.md.
+# SSE2 as its baseline. See scripts/README.md.
 gtfs-realtime-bindings
 numpy<2
 pandas<3

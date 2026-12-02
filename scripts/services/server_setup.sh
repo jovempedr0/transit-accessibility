@@ -175,7 +175,7 @@ EOF
 
 case "${1:-status}" in
   install)
-    [ -x "$PY" ] || { echo "missing venv at $PY — see docs/deploy_server.md"; exit 1; }
+    [ -x "$PY" ] || { echo "missing venv at $PY — see scripts/README.md"; exit 1; }
     write_units
     # Without lingering, user timers stop the moment the SSH session ends.
     loginctl enable-linger "$USER" 2>/dev/null || true
